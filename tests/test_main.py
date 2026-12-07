@@ -91,3 +91,14 @@ def test_stoplist_file_not_in_utf8(tmp_path):
 
     assert result.returncode == 1
     assert b"probably not in UTF-8" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "html", [b"", b"   ", b"<!-- x -->", b"\xef\xbb\xbf"], ids=["empty", "white-space", "comment", "BOM"]
+)
+def test_document_without_elements_prints_nothing(html):
+    result = run_cli(stdin=html, check=False)
+
+    assert result.returncode == 0
+    assert result.stdout == b""
+    assert result.stderr == b""

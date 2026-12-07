@@ -98,3 +98,28 @@ def test_list_between_good_paragraphs_is_kept_by_default():
     paragraphs = justext.justext(html, justext.get_stoplist("English"))
 
     assert [p.text for p in paragraphs if not p.is_boilerplate and p.text in items] == items
+
+
+EMPTY_DOCUMENTS = [
+    pytest.param(b"", id="empty bytes"),
+    pytest.param(b"   ", id="white-space bytes"),
+    pytest.param(b"<!-- x -->", id="comment bytes"),
+    pytest.param(b"\xef\xbb\xbf", id="BOM bytes"),
+    pytest.param("", id="empty str"),
+    pytest.param("   ", id="white-space str"),
+    pytest.param("<!-- x -->", id="comment str"),
+    pytest.param('<?xml version="1.0" encoding="utf-8"?>', id="XML declaration str"),
+]
+
+
+@pytest.mark.parametrize("html", EMPTY_DOCUMENTS)
+def test_html_to_dom_of_a_document_without_elements_is_an_empty_html_element(html):
+    dom = justext.core.html_to_dom(html)
+
+    assert dom.tag == "html"
+    assert len(dom) == 0
+
+
+@pytest.mark.parametrize("html", EMPTY_DOCUMENTS)
+def test_document_without_elements_has_no_paragraphs(html):
+    assert justext.justext(html, justext.get_stoplist("English")) == []
